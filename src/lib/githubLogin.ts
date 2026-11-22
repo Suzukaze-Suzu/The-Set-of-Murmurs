@@ -8,8 +8,9 @@
  *   而墙内这条腿是被掐断的（本站所有实时数据正是因此才改走同源 `/api/sb`）。
  *   所以这里只做两步：
  *     ① 浏览器 → `github.com/login/oauth/authorize`（github.com 墙内可达）；
- *     ② 回跳到本站 `/login?code=…` 后，把 code 交给数据库函数 `public.gh_login`，
- *        由它去换 token、映射账号、向 Supabase Auth 换真会话（数据库同机外呼，不经浏览器）。
+ *     ② 回跳到本站 `/login?code=…` 后，把 code 交给数据库函数 `public.gh_prepare`，
+ *        由它去换 token、映射账号；随后浏览器用一次性临时密码登录、再调 `gh_finish`
+ *        还原原密码（详见下面 completeGitHubLogin 的注释）。
  *
  * 前端只负责：state（CSRF）→ 拼授权地址 → 回跳后调 RPC → setSession。
  * Client ID / callback 地址由数据库 `gh_status()` 下发（Client ID 本来就是公开值），
@@ -115,7 +116,18 @@ export function readGhCallback(): GhCallback {
   return { kind: 'none' };
 }
 
-/** 把 code 交给数据库换会话；成功后就地 setSession。 */
+/**
+ * 把 code 换成会话。**两段式**（2026-11-22 线上踩过坑后改的）：
+ *
+ *   v1 是「数据库一个函数包到底」：改密码 → 同一个事务里调 GoTrue 换 session。
+ *   线上实测必然 400 `invalid_credentials` —— GoTrue 走另一条数据库连接，读不到我们
+ *   还没提交的 `encrypted_password`，比对的是旧密码。这是 MVCC 可见性，不是密钥问题。
+ *
+ *   v2 拆成两段，让两者落在不同事务：
+ *     ① `gh_prepare(code)`：换码 → 映射/建号 → 存旧哈希并把密码改成一次性随机值 → 提交；
+ *     ② 浏览器 `signInWithPassword({ email, temp_password })`：新事务，GoTrue 看得见；
+ *     ③ `gh_finish(token)`：把原密码哈希写回（幂等，失败也不挡登录）。
+ */
 export async function completeGitHubLogin(
   code: string,
   state: string,
@@ -123,30 +135,41 @@ export async function completeGitHubLogin(
   const expected = readStorage(STATE_KEY);
   if (!expected || expected !== state) return { ok: false, error: 'gh_state_mismatch' };
 
-  let data: unknown = null;
+  let prep: Record<string, unknown> | null = null;
   let message = '';
   try {
-    const res = await supabase.rpc('gh_login', { p_code: code });
-    data = res.data;
+    const res = await supabase.rpc('gh_prepare', { p_code: code });
+    prep = (res.data || null) as Record<string, unknown> | null;
     message = res.error?.message || '';
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'gh_network' };
   }
   if (message) return { ok: false, error: message };
+  if (!prep || !prep.ok) return { ok: false, error: String(prep?.error || 'gh_prepare_failed') };
 
-  const d = (data || {}) as Record<string, unknown>;
-  const accessToken = String(d.access_token || '');
-  const refreshToken = String(d.refresh_token || '');
-  if (!accessToken || !refreshToken) return { ok: false, error: 'gh_no_session' };
+  const email = String(prep.email || '');
+  const tempPassword = String(prep.temp_password || '');
+  const finishToken = String(prep.finish_token || '');
+  if (!email || !tempPassword) return { ok: false, error: 'gh_no_session' };
 
-  const { error } = await supabase.auth.setSession({
-    access_token: accessToken,
-    refresh_token: refreshToken,
-  });
-  if (error) return { ok: false, error: error.message };
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: tempPassword });
+    if (error) return { ok: false, error: error.message };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'gh_network' };
+  } finally {
+    // 无论成败都把原密码还原（临时密码只活这一次往返）
+    if (finishToken) {
+      try {
+        await supabase.rpc('gh_finish', { p_token: finishToken });
+      } catch {
+        /* 还原失败不挡登录；库里 2 分钟后也会自动还原残留 */
+      }
+    }
+  }
 
   removeStorage(STATE_KEY);
-  return { ok: true, isAdmin: !!d.is_admin, login: String(d.login || '') };
+  return { ok: true, isAdmin: !!prep.is_admin, login: String(prep.login || '') };
 }
 
 /** 叫出 / 取回登录成功后该回哪一页（一次性）。 */

@@ -120,12 +120,21 @@ export default function LoginPage() {
     } catch { /* ignore */ }
   };
 
-  /* GitHub 失败原因 → 人话。数据库抛的是 `gh_xxx` 短码（见 first/gh-login/gh-login.sql）。 */
+  /* GitHub 失败原因 → 人话。数据库回的是 `gh_xxx` 短码（见 first/gh-login/gh-login-v2.sql）。
+     v2 起多两位演员：`gh_prepare` 的具体错误（gh_token_ 系、gh_user_ 系…），以及
+     signInWithPassword 的原生报错（Invalid login credentials）。都归到「换码失败」那句。 */
   const ghError = (raw: string) => {
     const msg = String(raw || '');
     if (msg.includes('gh_not_configured')) return t('login.ghErrNotConfigured');
     if (msg.includes('gh_state_mismatch')) return t('login.ghErrState');
-    if (msg.includes('gh_token_') || msg.includes('gh_user_') || msg.includes('gh_session_') || msg.includes('gh_no_session')) {
+    if (
+      msg.includes('gh_token_') ||
+      msg.includes('gh_user_') ||
+      msg.includes('gh_session_') ||
+      msg.includes('gh_prepare') ||
+      msg.includes('gh_no_session') ||
+      /Invalid login credentials/i.test(msg)
+    ) {
       return t('login.ghErrExchange');
     }
     if (/Failed to fetch|NetworkError|Load failed|aborted/i.test(msg)) return t('login.ghErrNetwork');
