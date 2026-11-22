@@ -1570,6 +1570,34 @@ html[lang='en'] .n1 .lead h3{line-height:1.42;letter-spacing:.02em}
   .n1 .lead-body .n1-cap{--cap-size:5.5em}
 }
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   ㉑ GitHub 登录（2026-11-22）
+   ──────────────────────────────────────────────────────────────────────────────
+   用户原话：「我希望登录能用github」。按钮是样张里没有的一件——按纪律只拿现有零件拼：
+     形状照 `.seg` 那排分段键（1px hairline 方框、无圆角、无阴影），
+     字形照 `.tbtn` 小字档；GitHub 标记用 Octicon，`currentColor` 跟着字色走。
+   颜色只用 token：亮底 `--fg` 字＋`--hair` 线，悬停转 `--teal`；**不新增色号**。
+   说明小字用 `--fg2`（亮底 4.94:1），不用 `--fg3`（2.48:1，见 §⑤/§⑥ 的教训）。
+   回退＝删掉本段 ＋ LoginPage 里 `ghStatus?.enabled` 那一段 JSX ＋ dict 的 login.gh* 词条。
+   ══════════════════════════════════════════════════════════════════════════════ */
+.n1 .gh-auth{margin-top:16px}
+.n1 .gh-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  padding:9px 12px;border:1px solid var(--hair);border-radius:0;background:none;cursor:pointer;
+  font-family:var(--body);font-size:12.5px;letter-spacing:.14em;color:var(--fg);
+}
+.n1 .gh-btn svg{display:block;flex:none}
+.n1 .gh-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+.n1 .gh-btn:disabled{border-color:var(--hair2);color:var(--fg3);cursor:default}
+.n1 .gh-note{margin-top:8px;font-size:10.5px;line-height:1.7;letter-spacing:.04em;color:var(--fg2)}
+/* 「或」：细线夹一个小字；线用 `--hair2`，不抢 `.gform` 那条 3px 双线 */
+.n1 .gh-or{
+  display:flex;align-items:center;gap:14px;margin:18px 0 2px;
+  color:var(--fg2);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+}
+.n1 .gh-or::before,.n1 .gh-or::after{content:"";flex:1;height:1px;background:var(--hair2)}
+
+
 
 
 

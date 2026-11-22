@@ -507,6 +507,19 @@ export const dict: Dict = {
   'login.lblConfirm': { zh: '确认密码', en: 'Confirm password' },
   'login.lblCaptcha': { zh: '人机验证', en: 'Verification' },
 
+  // ---- GitHub 登录（2026-11-22，用户原话「我希望登录能用github」） ----
+  // 失败原因由数据库函数抛 `gh_xxx` 短码，这里翻成人话（映射见 pages/LoginPage.tsx）。
+  'login.ghSignIn': { zh: '用 GitHub 登录', en: 'Continue with GitHub' },
+  'login.ghNote': { zh: '首次使用会自动创建账号，昵称取 GitHub 用户名；头像留空，可在「我的主页」里再换。', en: 'First time here? An account is created from your GitHub profile — you can change the nickname and avatar later.' },
+  'login.ghOr': { zh: '或', en: 'or' },
+  'login.ghVerifying': { zh: '正在验证 GitHub 账号…', en: 'Verifying your GitHub account…' },
+  'login.ghErrDenied': { zh: '你取消了 GitHub 授权。', en: 'GitHub authorization was cancelled.' },
+  'login.ghErrState': { zh: '登录校验失败（state 不匹配），请重新点一次 GitHub 登录。', en: 'The sign-in check failed — please start again with GitHub.' },
+  'login.ghErrNotConfigured': { zh: 'GitHub 登录还没有配置好（缺 Client ID/Secret）。', en: 'GitHub sign-in is not configured yet.' },
+  'login.ghErrExchange': { zh: 'GitHub 授权已失效或无法验证，请重新登录一次。', en: 'That GitHub authorization could not be verified — please try again.' },
+  'login.ghErrNetwork': { zh: '网络没连上 GitHub，请检查网络后再试。', en: 'Could not reach GitHub — check your connection and try again.' },
+  'login.ghErrGeneric': { zh: 'GitHub 登录失败：', en: 'GitHub sign-in failed: ' },
+
   // ---- 个人主页（英文版新增，词表 十三） ----
   // 一半是公开的（评论头像点进来看到的「他/她的主页」），一半是博主自己的资料编辑；
   // 按词表九「公开呈现部分要翻」的口径，这页整体翻——页面不该半中半英。

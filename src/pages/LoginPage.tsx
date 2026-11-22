@@ -2,9 +2,31 @@ import { useState, FormEvent, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { useT } from '../i18n';
+import { useLocale, useT } from '../i18n';
+import {
+  buildGitHubAuthorizeUrl,
+  cleanGhQuery,
+  completeGitHubLogin,
+  fetchGhStatus,
+  readGhCallback,
+  takeCallbackOnce,
+  takeGhNext,
+  type GhStatus,
+} from '../lib/githubLogin';
 
 const REMEMBER_KEY = 'murmur_remembered';
+
+/* GitHub 标记（Octicon mark，16×16）：用 currentColor 跟着按钮字色走，不新增颜色。 */
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+      />
+    </svg>
+  );
+}
 
 function generateMathCaptcha(): { text: string; answer: number } {
   // 两位数运算，增加难度防机器人
@@ -23,7 +45,8 @@ export default function LoginPage() {
   const t = useT();
   usePageTitle(t('login.pageTitle'));
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, user } = useAuth();
+  const { locale } = useLocale();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,6 +59,10 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /* GitHub 登录（2026-11-22）：按钮是否出现由数据库 `gh_status()` 决定；
+     回跳带 ?code= 时在这里换会话（见下方 effect 与 lib/githubLogin.ts 的注释）。 */
+  const [ghStatus, setGhStatus] = useState<GhStatus | null>(null);
+  const [ghBusy, setGhBusy] = useState(false);
 
   // 载入时读取记住的邮箱和密码
   useEffect(() => {
@@ -49,6 +76,40 @@ export default function LoginPage() {
     } catch { /* ignore */ }
   }, []);
 
+  /* ── GitHub 登录（2026-11-22）──────────────────────────────────────────────
+     ① 从 GitHub 回跳（?code=&state=）：state 对得上才把 code 交给数据库换会话；
+     ② 没有回跳参数：问一次 `gh_status()`，配好了才把按钮放出来。
+     `takeCallbackOnce()` 是模块级标记——React 18 开发态会把 effect 跑两遍，
+     而 OAuth code 只能用一次，第二遍会把「已成功」变成「授权失效」。 */
+  useEffect(() => {
+    const cb = readGhCallback();
+    if (cb.kind === 'denied') {
+      cleanGhQuery();
+      setError(t('login.ghErrDenied'));
+      return;
+    }
+    if (cb.kind === 'code') {
+      if (!takeCallbackOnce()) return;
+      cleanGhQuery();
+      setGhBusy(true);
+      setInfo(t('login.ghVerifying'));
+      (async () => {
+        const res = await completeGitHubLogin(cb.code, cb.state);
+        setGhBusy(false);
+        if (!res.ok) {
+          setInfo(null);
+          setError(ghError(res.error));
+          return;
+        }
+        setInfo(null);
+        window.location.replace(takeGhNext());
+      })();
+      return;
+    }
+    fetchGhStatus().then((s) => setGhStatus(s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const saveRemembered = () => {
     try {
       if (remember) {
@@ -57,6 +118,32 @@ export default function LoginPage() {
         localStorage.removeItem(REMEMBER_KEY);
       }
     } catch { /* ignore */ }
+  };
+
+  /* GitHub 失败原因 → 人话。数据库抛的是 `gh_xxx` 短码（见 first/gh-login/gh-login.sql）。 */
+  const ghError = (raw: string) => {
+    const msg = String(raw || '');
+    if (msg.includes('gh_not_configured')) return t('login.ghErrNotConfigured');
+    if (msg.includes('gh_state_mismatch')) return t('login.ghErrState');
+    if (msg.includes('gh_token_') || msg.includes('gh_user_') || msg.includes('gh_session_') || msg.includes('gh_no_session')) {
+      return t('login.ghErrExchange');
+    }
+    if (/Failed to fetch|NetworkError|Load failed|aborted/i.test(msg)) return t('login.ghErrNetwork');
+    return t('login.ghErrGeneric') + (msg ? '（' + msg + '）' : '');
+  };
+
+  /* 点按钮：拼 GitHub 授权地址（state 存 sessionStorage），整页跳过去。
+     成功后回跳本站 `/login`，由上面那个 effect 接手。 */
+  const startGitHub = () => {
+    setError(null);
+    setInfo(null);
+    if (!ghStatus) return;
+    const url = buildGitHubAuthorizeUrl(ghStatus, locale === 'en' ? '/en/' : '/');
+    if (!url) {
+      setError(t('login.ghErrGeneric'));
+      return;
+    }
+    window.location.assign(url);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -162,6 +249,25 @@ export default function LoginPage() {
             {t('login.signUp')}
           </button>
         </div>
+
+        {/* GitHub 登录（2026-11-22，用户「我希望登录能用github」）：
+            按钮只在数据库 `gh_status()` 说「配好了」时出现（Client ID/Secret 不在这里）。
+            已登录的人不显示——免得「登录」页在已登录态还劝你换号。
+            样式在 `n1-app.css` 第 ㉑ 段：细线方框＋Octicon，与 `.seg` 同族，不新增颜色。 */}
+        {ghStatus?.enabled && !user && (
+          <>
+            <div className="gh-auth">
+              <button type="button" className="gh-btn" onClick={startGitHub} disabled={ghBusy || loading}>
+                <GitHubMark />
+                <span>{t('login.ghSignIn')}</span>
+              </button>
+              <p className="gnote gh-note">{t('login.ghNote')}</p>
+            </div>
+            <div className="gh-or">
+              <span>{t('login.ghOr')}</span>
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleSubmit} className="gform gform-auth">
           {info && <p className="note-box">{info}</p>}
