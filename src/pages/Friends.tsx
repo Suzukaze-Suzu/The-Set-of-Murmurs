@@ -1,4 +1,5 @@
 import { useState, FormEvent, ChangeEvent, DragEvent, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useFriendLinks } from '../context/FriendLinkContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -41,6 +42,59 @@ const emptyDraft: Draft = { name: '', url: '', desc: '', avatar: '' };
 function initials(name: string, fallback: string) {
   const t = name.trim();
   return t ? t.charAt(0).toUpperCase() : fallback;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   2026-11-29：本站信息 / 添加本站 / 注意（用户截图需求，文案点单「丙·说明体」）
+   ──────────────────────────────────────────────────────────────────────────────
+   三块是**纯静态内容**，不读 friend_links —— 取数失败、一条友链都没有时照样显示。
+   站点根域写死（与 canonical / rss 同一份地址），避免从 location 取到 127.0.0.1 的预览地址。
+   ══════════════════════════════════════════════════════════════════════════════ */
+const SITE_ORIGIN = 'https://www.the-set-of-murmurs.me';
+const SITE_EMAIL = 'imaneko@163.com';
+
+/* 复制：三级兜底 —— clipboard → execCommand → 让用户长按选择（手机上点了不能没反应）。
+   返回 true/false，由按钮自己决定显示「已复制」还是「长按选择后复制」。 */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* 非安全上下文/权限被拒 → 落到 execCommand */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/* 一枚小字复制键（`.tbtn`，与登录页的「显示密码」同族；不新增控件形状） */
+function CopyBtn({ text, label }: { text: string; label: string }) {
+  const t = useT();
+  const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle');
+  const onCopy = async () => {
+    const ok = await copyText(text);
+    setState(ok ? 'done' : 'fail');
+    setTimeout(() => setState('idle'), ok ? 1500 : 2500);
+  };
+  return (
+    <button type="button" className={'tbtn' + (state === 'fail' ? ' tbtn-warn' : '')} onClick={onCopy}>
+      {state === 'done' ? t('friends.copied') : state === 'fail' ? t('friends.copyFail') : label}
+    </button>
+  );
 }
 
 export default function Friends() {
@@ -114,6 +168,32 @@ export default function Friends() {
     const ok = await deleteFriend(id);
     if (ok) flash(t('friends.deleted'));
   };
+
+  /* —— 本站信息五行：值取字典（英文站＝The Set of Murmurs / 英文标语），
+        复制出来的一整段用模板口径「站名：值」逐行，粘到别人友链页就能用 —— */
+  const infoRows = [
+    { label: t('friends.infoName'), tpl: t('friends.tplName'), value: t('brand.full') },
+    { label: t('friends.infoDesc'), tpl: t('friends.tplDesc'), value: t('brand.tagline') },
+    { label: t('friends.infoUrl'), tpl: t('friends.tplUrl'), value: SITE_ORIGIN + '/' },
+    { label: t('friends.infoMark'), tpl: t('friends.tplMark'), value: SITE_ORIGIN + '/logo.svg' },
+    { label: t('friends.infoRss'), tpl: t('friends.tplRss'), value: SITE_ORIGIN + '/rss.xml' },
+  ];
+  const infoText = infoRows.map((r) => r.tpl + r.value).join('\n');
+
+  /* —— 申请模板六行（只有字段名，值由申请者自己填） —— */
+  const tplLines = [
+    t('friends.tplName'), t('friends.tplDesc'), t('friends.tplUrl'),
+    t('friends.tplMark'), t('friends.tplShot'), t('friends.tplRss'),
+  ];
+  const tplText = tplLines.join('\n');
+
+  /* —— 注意四条（互惠／维护／内容／门槛） —— */
+  const noteRows = [
+    { label: t('friends.noteMutualLabel'), text: t('friends.noteMutual') },
+    { label: t('friends.noteUpkeepLabel'), text: t('friends.noteUpkeep') },
+    { label: t('friends.noteContentLabel'), text: t('friends.noteContent') },
+    { label: t('friends.noteStandardLabel'), text: t('friends.noteStandard') },
+  ];
 
   return (
     <>
@@ -233,6 +313,80 @@ export default function Friends() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* ===== ④ 本站信息（2026-11-29 新增，文案＝用户点单的「丙·说明体」）=====
+           ★ 2026-11-29 二轮（用户原话「我的原本的友链呢，而且能不能小一点，不要太挡了」）：
+             ① 整块**挪到友链列表下面**——原本的友链要先被看见，申请区只是补充；
+             ② 行距/字号/留白全部收窄（见 n1-app.css ㉒ 段的二轮尺寸），
+                一屏内能同时看到「全部友链」和「本站」两截。
+           五行可复制＋一枚「全部复制」；纯静态，不依赖 friend_links。 */}
+      <section className="sec">
+        <div className="sec-head">
+          <h2>{t('friends.infoTitle')}</h2>
+          <small>THIS SITE</small>
+        </div>
+        <div className="finfo">
+          <p className="fnote">{t('friends.infoNote')}</p>
+          <dl className="frows">
+            {infoRows.map((r) => (
+              <div className="frow" key={r.tpl}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+                <CopyBtn text={r.value} label={t('friends.copy')} />
+              </div>
+            ))}
+          </dl>
+          <p className="fapply-acts">
+            <CopyBtn text={infoText} label={t('friends.copyAll')} />
+          </p>
+        </div>
+      </section>
+
+      {/* ===== ⑤ 添加本站（三步 ＋ 可整块复制的六行模板 ＋ 注意）=====
+           「——」不进正文：粗体标签 ＋ 间距，字义与点单稿一字不差。
+           ★ 二轮：注意改成**一条小字带**（不再单独占一个 `.sec-head`），省掉一整块标题区。 */}
+      <section className="sec">
+        <div className="sec-head">
+          <h2>{t('friends.applyTitle')}</h2>
+          <small>APPLY</small>
+        </div>
+        <div className="fcols">
+          <ol className="fsteps">
+            <li>
+              <b>{t('friends.applyAddLabel')}</b>
+              <span>{t('friends.applyAddText')}</span>
+            </li>
+            <li>
+              <b>{t('friends.applySendLabel')}</b>
+              <span>{t('friends.applySendText')}</span>
+            </li>
+            <li>
+              <b>{t('friends.applyListLabel')}</b>
+              <span>{t('friends.applyListText')}</span>
+            </li>
+          </ol>
+          <div className="ftpl">
+            <div className="ftpl-head">
+              <span>{t('friends.tplTitle')}</span>
+              <CopyBtn text={tplText} label={t('friends.copyAll')} />
+            </div>
+            <pre>{tplText}</pre>
+          </div>
+        </div>
+        <p className="fapply-acts">
+          <Link to="/guestbook" className="plain">{t('nav.footerGuestbook')}</Link>
+          <a className="plain" href={'mailto:' + SITE_EMAIL}>{t('friends.writeMail')}</a>
+        </p>
+        <ul className="fnotes">
+          <li><b>{t('friends.notesTitle')}</b></li>
+          {noteRows.map((n) => (
+            <li key={n.label}>
+              <b>{n.label}</b>
+              <span>{n.text}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

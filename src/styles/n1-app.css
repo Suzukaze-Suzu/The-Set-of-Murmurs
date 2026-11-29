@@ -1597,6 +1597,84 @@ html[lang='en'] .n1 .lead h3{line-height:1.42;letter-spacing:.02em}
 }
 .n1 .gh-or::before,.n1 .gh-or::after{content:"";flex:1;height:1px;background:var(--hair2)}
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   ㉒ 友链页「本站信息 / 添加本站 / 注意」三块（2026-11-29）
+   ──────────────────────────────────────────────────────────────────────────────
+   起因：用户发来别人友链页的截图＋「我想加一个我的这种板块」。要的是**那套功能**
+   （本站字段可复制、申请三步＋模板、注意事项），**不是那个外形**——截图里是圆角卡片、
+   金色实心数字圆、方形图标钮，全都不成 N1 的族（细线／直角／衬线／只四色），一律不抄。
+   文案三轮返工后他点了「丙·说明体（去客服腔的冷静版）」（原话「还是这个吧」），
+   随后确认英文逐句（「英语呢」）；字义照点单稿，`——` 换成「粗体标签 ＋ 间距」。
+
+   零件（样张六页里都没有，只在这里补最小件）：
+     · `.finfo/.fnote/.frows/.frow`＝本站五行（`dl` 网格：标签／值／复制）
+     · `.fcols/.fsteps/.ftpl`＝申请两步区（左三步、右模板框）
+     · `.fnotes`＝注意四条；`.fapply-acts`＝留言板／写信两枚文字链
+     · `.tbtn-warn`＝复制失败时的第三级兜底提示（不弹窗）
+   token 全走既有：`--fg/--fg2/--hair/--hair2/--teal/--coral/--disp/--body`，**不新增色号**；
+   小字一律 `--fg2`（亮 4.94／暗 5.82），`--fg3` 只留给样张原样小注。
+   回退＝删掉本段 ＋ `Friends.tsx` 那三块（④⑤⑥）与 `copyText/CopyBtn` ＋ dict 里
+   `friends.info` 前缀那组键（info / apply / tpl / note / copy / writeMail）。
+   ⚠️ 注释里**不许出现星号加斜杠**的组合：本段第一版在「删除清单」里用了那种通配写法，
+   注释被提前闭合，后面的乱码把紧邻的 `.n1 .finfo .fnote` 规则一起吃掉（2026-11-29
+   探针实测：fnote 字号停在 14px、颜色退回墨色）。改注释只写前缀名，别写通配。
+   ⚠️ 追加在**文件末尾**（不插进别段内部，避开并行窗口）。
+   ══════════════════════════════════════════════════════════════════════════════ */
+.n1 .finfo .fnote{margin:8px 0 0;font-size:10.5px;line-height:1.7;color:var(--fg2)}
+.n1 .frows{margin:8px 0 0;border-top:1px solid var(--hair)}
+.n1 .frow{
+  display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:baseline;gap:12px;
+  padding:6px 0;border-bottom:1px solid var(--hair2);
+}
+.n1 .frow dt{font-size:9.5px;letter-spacing:.18em;color:var(--fg2)}
+.n1 .frow dd{margin:0;font-size:11.5px;line-height:1.65;color:var(--fg2);overflow-wrap:anywhere}
+.n1 .fcols{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:start;margin-top:10px}
+.n1 .fsteps{list-style:none;margin:0;padding:0;counter-reset:fstep}
+.n1 .fsteps > li{
+  counter-increment:fstep;display:grid;grid-template-columns:20px 1fr;column-gap:10px;
+  padding:0 0 9px;
+}
+.n1 .fsteps > li::before{
+  content:counter(fstep);grid-row:1/3;
+  font-family:var(--disp);font-weight:600;font-size:12.5px;line-height:1.5;color:var(--fg2);
+}
+.n1 .fsteps b{
+  font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--fg);
+}
+.n1 .fsteps span{grid-column:2;font-size:10.5px;line-height:1.7;color:var(--fg2);margin-top:2px}
+.n1 .ftpl{border:1px solid var(--hair);padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.n1 .ftpl-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.n1 .ftpl-head span{font-size:9.5px;letter-spacing:.2em;color:var(--fg2)}
+.n1 .ftpl pre{
+  margin:0;font-family:var(--body);font-size:10.5px;line-height:1.7;color:var(--fg2);
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+/* 注意：二轮从「四条各占一行」压成**一条小字带**（首项当标签），
+   既保住点单稿的四条字义，又不再多占一个 `.sec-head` 的高度。 */
+.n1 .fnotes{
+  list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;
+  margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--hair2);
+}
+.n1 .fnotes > li{display:inline-flex;align-items:baseline;gap:6px;padding:0}
+.n1 .fnotes li:first-child b{letter-spacing:.24em;color:var(--fg)}
+.n1 .fnotes b{font-family:var(--disp);font-weight:600;font-size:10px;letter-spacing:.16em;color:var(--fg)}
+.n1 .fnotes span{font-size:10.5px;line-height:1.7;color:var(--fg2)}
+.n1 .fapply-acts{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px;margin:9px 0 0}
+.n1 .fapply-acts a.plain{
+  font-size:11px;letter-spacing:.04em;color:var(--fg2);
+  text-decoration:underline;text-decoration-thickness:1px;
+  text-decoration-color:var(--hair);text-underline-offset:3px;
+}
+.n1 .fapply-acts a.plain:hover{color:var(--teal);text-decoration-color:currentColor}
+/* 复制键失败态：珊瑚与墨 mix 到能读的深度（不加新色号），2.5s 后自动复原 */
+.n1 .tbtn-warn{color:color-mix(in srgb,var(--coral) 55%,var(--fg))}
+
+@media (max-width:860px){
+  .n1 .fcols{grid-template-columns:1fr;gap:16px}
+  .n1 .frow{grid-template-columns:62px minmax(0,1fr) auto;gap:10px}
+  .n1 .frow dd{font-size:11px}
+}
+
 
 
 

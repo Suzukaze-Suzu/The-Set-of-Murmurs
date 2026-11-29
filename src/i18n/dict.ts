@@ -305,6 +305,54 @@ export const dict: Dict = {
   'friends.iconFail': { zh: '图标上传失败：', en: 'Icon upload failed: ' },
   'friends.iconErr': { zh: '图标上传异常：', en: 'Icon upload error: ' },
 
+  // ---- 友链页「本站信息 / 添加本站 / 注意」三块（2026-11-29）----
+  // 用户三次返工后点单的定稿＝**丙·说明体（去客服腔的冷静版）**（原话「还是这个吧」），
+  // 随后确认要看英文逐句（「英语呢」）。口径：短句、判断句收尾、不推销；
+  // 英文用站点既有的英式拼写与 brand.full / brand.tagline 原值，**英文站零汉字**。
+  // 排版上 `——` 不进正文（改成「粗体标签 ＋ 字号空隙」，字义一字不差）。
+  'friends.infoTitle': { zh: '本站', en: 'This site' },
+  'friends.infoNote': { zh: '以下字段供友链页直接引用。', en: 'Fields below may be quoted directly.' },
+  'friends.infoName': { zh: '站名', en: 'Name' },
+  'friends.infoDesc': { zh: '简介', en: 'Description' },
+  'friends.infoUrl': { zh: '链接', en: 'URL' },
+  'friends.infoMark': { zh: '站徽', en: 'Mark' },
+  'friends.infoRss': { zh: 'RSS', en: 'RSS' },
+  'friends.copy': { zh: '复制', en: 'Copy' },
+  'friends.copyAll': { zh: '全部复制', en: 'Copy all' },
+  'friends.copied': { zh: '已复制', en: 'Copied' },
+  'friends.copyFail': { zh: '长按选择后复制', en: 'Long-press to copy' },
+  'friends.applyTitle': { zh: '添加本站', en: 'Add this site' },
+  'friends.applyAddLabel': { zh: '添加', en: 'Add' },
+  'friends.applyAddText': {
+    zh: '将本站加入贵站友链，字段取自左侧。',
+    en: 'Add this site to your link page; the fields are on the left.',
+  },
+  'friends.applySendLabel': { zh: '申请', en: 'Apply' },
+  'friends.applySendText': {
+    zh: '留言板或 imaneko@163.com，附六项：站名、简介、链接、站徽、首页截图、RSS。',
+    en: 'Leave a note on the guestbook, or write to imaneko@163.com, with six items: name, description, URL, mark, homepage screenshot, feed.',
+  },
+  'friends.applyListLabel': { zh: '收录', en: 'Listing' },
+  'friends.applyListText': { zh: '核对后加入本页。', en: 'Checked, then added here.' },
+  'friends.writeMail': { zh: '写信', en: 'Write' },
+  // 申请模板（整块复制用）：一行一字段，冒号全半角按中英各用各的习惯
+  'friends.tplTitle': { zh: '申请模板', en: 'Template' },
+  'friends.tplName': { zh: '站名：', en: 'Name:' },
+  'friends.tplDesc': { zh: '简介：', en: 'Description:' },
+  'friends.tplUrl': { zh: '链接：', en: 'URL:' },
+  'friends.tplMark': { zh: '站徽：', en: 'Mark:' },
+  'friends.tplShot': { zh: '首页截图：', en: 'Homepage screenshot:' },
+  'friends.tplRss': { zh: 'RSS：', en: 'Feed:' },
+  'friends.notesTitle': { zh: '注意', en: 'Notes' },
+  'friends.noteMutualLabel': { zh: '互惠', en: 'Mutual' },
+  'friends.noteMutual': { zh: '需先在贵站可见本站。', en: 'This site has to be on yours first.' },
+  'friends.noteUpkeepLabel': { zh: '维护', en: 'Upkeep' },
+  'friends.noteUpkeep': { zh: '三个月无法访问移除。', en: 'Removed if unreachable for three months.' },
+  'friends.noteContentLabel': { zh: '内容', en: 'Content' },
+  'friends.noteContent': { zh: '不含违法与色情内容。', en: 'Nothing unlawful or explicit.' },
+  'friends.noteStandardLabel': { zh: '门槛', en: 'Standard' },
+  'friends.noteStandard': { zh: 'HTTPS、原创为主、持续更新。', en: 'HTTPS, original work, updated regularly.' },
+
   // ---- 留言板 / 评论（词表 八） ----
   'comment.guestbookTitle': { zh: '留言板', en: 'Guestbook' },
   // 留言板欢迎语被一个 <a>昵称</a> 切开，所以拆成前后两截
