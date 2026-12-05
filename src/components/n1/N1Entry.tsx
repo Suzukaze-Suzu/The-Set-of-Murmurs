@@ -5,7 +5,8 @@ import { useLocalizedArticle } from '../../context/TranslationContext';
 import { useT, useLocale, formatDate } from '../../i18n';
 import { catKey, novelStatusKey } from '../../i18n/dict';
 import { formatCountLabel, sumChapterCounts, formatCount } from '../../lib/wordCount';
-import { articleHref } from '../../lib/novelPath';
+import { articleHref, novelReadHref } from '../../lib/novelPath';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 
 interface Props {
   article: Article;
@@ -43,6 +44,17 @@ export default function N1Entry({ article: raw }: Props) {
 
   const href = articleHref(article);
 
+  /* 2026-12-05：小说的入口有两件事要分清——
+     · 书名 → **书介页**（书的家：目录/整本评论/设置，`articleHref` 一直是对的）；
+     · 右下角那颗「开始阅读」→ **阅读界面那一章**（原来也指书介页，标签与落点不符）。
+     读过哪章就从哪章续，与书架卡、书介页同一份 localStorage（键名一字不改）。 */
+  const [progress] = useLocalStorage<{ chapterId?: string }>('novel-progress-' + article.id, {});
+  const resume = chapters.find((ch) => ch.id === progress.chapterId);
+  const readHref = isNovel ? novelReadHref(article.id, (resume ?? chapters[0])?.id) : href;
+  const readLabel = isNovel
+    ? (resume ? t('shelf.resume') : t('shelf.startReading'))
+    : t('article.read');
+
   return (
     <article className="item" style={{ '--c': meta.color } as CSSProperties}>
       <div className="item-txt">
@@ -67,8 +79,8 @@ export default function N1Entry({ article: raw }: Props) {
           )}
           {article.pinned && <span className="pin">{t('cat.pinned')}</span>}
           {article.favorite && <span className="pin">★</span>}
-          <Link to={href} className="go">
-            {isNovel ? t('shelf.startReading') : t('article.read')} ›
+          <Link to={readHref} className="go">
+            {readLabel} ›
           </Link>
         </div>
       </div>

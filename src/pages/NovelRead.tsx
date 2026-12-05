@@ -99,6 +99,15 @@ export default function NovelRead() {
     bodyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  /* 2026-12-05：**落点即进度**。以前只有 `goTo()`（点上一章/下一章/目录）才写进度，
+     所以从书架「开始阅读」直接进来读一章、返回书架，卡上仍显示「开始阅读」、已读 0%。
+     口径不变（「停在哪一章就算读到哪一章」）：地址带 `?ch=` 就以它为准，没带就按上次进度/第 1 章。 */
+  useEffect(() => {
+    if (!cur) return;
+    setProgress({ chapterId: cur.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur?.id, progKey]);
+
   /* 带 `?ch=` 进来：页面直接落到「本章正文」（只做一次）。
      数据是异步来的，所以要等章节到位；不带 `?ch=` 时不做任何滚动（第一眼是报头）。 */
   const jumpedRef = useRef(false);
@@ -162,6 +171,17 @@ export default function NovelRead() {
           {t('article.notFound')}
           <Link to="/novels" className="btn">{t('shelf.title')}</Link>
         </p>
+      </section>
+    );
+  }
+
+  /* 2026-12-05：首屏可能只有列表快照（不含 `novel` 字段）——此时判「不是小说」会把
+     硬刷新 / 分享出去的章链接直接弹到 `/article/<id>`（然后正文还是空的）。
+     分类是 reading 就先等真数据；拉完仍没有章节才按「不是小说」处理。 */
+  if (article.category === 'reading' && !loaded && !isNovelArticle(article)) {
+    return (
+      <section className="sec">
+        <p className="gnote">{t('common.loading')}</p>
       </section>
     );
   }

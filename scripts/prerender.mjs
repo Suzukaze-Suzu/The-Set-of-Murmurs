@@ -503,9 +503,11 @@ function staticInner({ route, locale, articles }) {
     if (cats.length) {
       sections.push(
         `<section><h2>${escapeHtml(isEn ? 'Categories' : '分类')}</h2><ul>${cats
-          .map(
-            (c) => `<li><a href="${base}/category/${escapeHtml(c)}">${escapeHtml(t(`cat.${c}`, locale))}</a></li>`,
-          )
+          .map((c) => {
+            /* 2026-12-05「三层分工」：小说的正门是书架，不是 /category/reading（那条已 301 到 /novels） */
+            const href = c === 'reading' ? `${base}/novels` : `${base}/category/${escapeHtml(c)}`;
+            return `<li><a href="${href}">${escapeHtml(t(`cat.${c}`, locale))}</a></li>`;
+          })
           .join('')}</ul></section>`,
       );
     }
@@ -631,7 +633,9 @@ async function main() {
   );
 
   // 2) 静态路由页 + 分类页
-  const categories = [...new Set(articles.map((a) => a.category).filter(Boolean))];
+  //    2026-12-05「三层分工」：reading（小说）不出 /category/reading 静态页——那条已 301 到 /novels，
+  //    再生成一份只会让搜索引擎看见两套同一批书。
+  const categories = [...new Set(articles.map((a) => a.category).filter((c) => c && c !== 'reading'))];
   const routes = [
     ...STATIC_ROUTES,
     ...categories.map((c) => ({ path: `/category/${c}`, h1Key: `cat.${c}`, list: 'category', category: c })),

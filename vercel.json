@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/category/reading", "destination": "/novels", "permanent": true },
+    { "source": "/en/category/reading", "destination": "/en/novels", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/en/(.*)", "destination": "/en/index.html" },

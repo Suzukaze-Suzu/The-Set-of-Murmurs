@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import type { CSSProperties } from 'react';
 import { useArticles } from '../context/ArticleContext';
 import { CATEGORIES, CATEGORY_META } from '../types';
@@ -131,19 +132,36 @@ export default function Articles({ query: initialQuery }: Props) {
             <b>{t('article.filterAll')}</b>
             <span className="n">{articles.length}</span>
           </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`tile${catFilter === c ? ' on' : ''}`}
-              /* 分类色照旧由 CATEGORY_META 给（色卡色，一个字没换），只当名字前那枚小方块 */
-              style={{ '--c': CATEGORY_META[c].color } as CSSProperties}
-              onClick={() => setCatFilter(c)}
-            >
-              <b>{t(catKey(c))}</b>
-              <span className="n">{catCounts[c] || 0}</span>
-            </button>
-          ))}
+          {CATEGORIES.map((c) => {
+            const inner = (
+              <>
+                <b>{t(catKey(c))}</b>
+                <span className="n">{catCounts[c] || 0}</span>
+              </>
+            );
+            /* 分类色照旧由 CATEGORY_META 给（色卡色，一个字没换），只当名字前那枚小方块 */
+            const style = { '--c': CATEGORY_META[c].color } as CSSProperties;
+            /* 2026-12-05「三层分工」：小说只有一条正门＝书架。这一格不再做页内筛选，
+               直接送到 /novels（否则同一批书在归档、分类页、书架各列一遍）。 */
+            if (c === 'reading') {
+              return (
+                <Link key={c} to="/novels" className="tile" style={style}>
+                  {inner}
+                </Link>
+              );
+            }
+            return (
+              <button
+                key={c}
+                type="button"
+                className={`tile${catFilter === c ? ' on' : ''}`}
+                style={style}
+                onClick={() => setCatFilter(c)}
+              >
+                {inner}
+              </button>
+            );
+          })}
         </div>
       </section>
 

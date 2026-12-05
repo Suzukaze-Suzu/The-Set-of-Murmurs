@@ -235,9 +235,16 @@ export const dict: Dict = {
   'shelf.wordsOnly': { zh: '{n} 字', en: { one: '{n} word', other: '{n} words' } },
   /* 书架书讯那行「更新于 2026-08-10」（原来前缀写死中文） */
   'shelf.updatedOn': { zh: '更新于 {d}', en: 'Updated {d}' },
-  /* 书籍页底那栏「同分类文章」＋ 栏题右侧那行 `IN 「小说」` */
-  'shelf.moreInCategory': { zh: '同分类文章', en: 'More in this category' },
-  'shelf.inCategory': { zh: 'IN 「{c}」', en: 'IN “{c}”' },
+  /* 2026-12-05「三层分工」：书架卡上那颗去「书的家」的按钮（目录＋整本评论＋设置都在书介页）。
+     原来书页底那栏「同分类文章」/`IN 「小说」` 已撤（它把书架上的书又列了一遍）。 */
+  'shelf.tocAndComments': { zh: '目录 · 评论', en: 'Contents · Comments' },
+  /* 书架末尾的兜底小注：分类=小说但没分章的文章不是小说、进不了书架，只有这条小字送人去归档 */
+  'shelf.unchaptered': {
+    zh: '另有 {n} 篇未分章的小说，收在归档里 ›',
+    en: { one: '{n} un-chaptered piece is in the archive ›', other: '{n} un-chaptered pieces are in the archive ›' },
+  },
+  /* 列表条目里小说那颗入口的最短标签（正文入口，不带章名，免得撑坏三栏 `.meta`） */
+  'shelf.resume': { zh: '继续阅读', en: 'Continue' },
 
   // ---- 图集（词表 七） ----
   'gallery.title': { zh: '图集', en: 'Gallery' },

@@ -69,7 +69,8 @@ async function main() {
   const entries = [
     ...STATIC_ROUTES.map((p) => ({ zh: zhPage(p), en: enPage(p), lastmod: today })),
     // 分类页：只收录数据库里真实存在、且是已知分类的
-    ...[...new Set(rows.map((r) => r && r.category).filter((c) => c && CATEGORY_LABEL[c]))].map((c) => ({
+    // 2026-12-05「三层分工」：reading 不收录——小说正门是 /novels，/category/reading 已 301 过去
+    ...[...new Set(rows.map((r) => r && r.category).filter((c) => c && c !== 'reading' && CATEGORY_LABEL[c]))].map((c) => ({
       zh: zhPage(`/category/${c}`),
       en: enPage(`/category/${c}`),
       lastmod: today,

@@ -176,7 +176,13 @@ export default function ArticleDetail() {
       <section className="pagehead" style={{ '--c': meta.color } as CSSProperties}>
         <div className="pagehead-txt">
           <div className="kicker">
-            <Link to={`/category/${article.category}`} className="kick-cat">{t(catKey(article.category))}</Link>
+            {/* 2026-12-05：小说分类只有一条正门＝书架（/category/reading 已重定向过去） */}
+            <Link
+              to={article.category === 'reading' ? '/novels' : `/category/${article.category}`}
+              className="kick-cat"
+            >
+              {t(catKey(article.category))}
+            </Link>
             {article.tags.map((tag) => (
               <span key={tag} className="kick-tag">#{tag}</span>
             ))}

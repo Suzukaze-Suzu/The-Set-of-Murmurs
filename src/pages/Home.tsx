@@ -350,8 +350,14 @@ export default function Home({ query }: Props) {
         <div className="tiles">
           {CATEGORIES.map((c) => {
             const meta = CATEGORY_META[c];
+            /* 「小说」分类不走 /category/reading：小说只有一个正门＝书架（2026-12-05「三层分工」） */
             return (
-              <Link key={c} to={`/category/${c}`} className="tile" style={{ '--c': meta.color } as CSSProperties}>
+              <Link
+                key={c}
+                to={c === 'reading' ? '/novels' : `/category/${c}`}
+                className="tile"
+                style={{ '--c': meta.color } as CSSProperties}
+              >
                 <b>{t(catKey(c))}</b>
                 <span className="n">{getByCategory(c).length}</span>
               </Link>

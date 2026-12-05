@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Outlet, useOutletContext } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ArticleProvider } from './context/ArticleProvider';
@@ -100,6 +100,11 @@ export default function App() {
                                       两条都写出来、具体的那条在前。 */}
                                   <Route path="/novels/:id/read" element={<NovelRead />} />
                                   <Route path="/novels/:id" element={<NovelDetail />} />
+                                  {/* 2026-12-05「三层分工」：小说只有一条正门＝书架。
+                                      /category/reading 是旧的第二条清单页（同一批书列两遍），
+                                      静态段优先于 :category，旧链接不断、直接落到书架。
+                                      服务端那层还有 vercel.json 的 301 兜底。 */}
+                                  <Route path="/category/reading" element={<Navigate to="/novels" replace />} />
                                   <Route path="/category/:category" element={<SectionPage />} />
                                   <Route path="/article/:id" element={<ArticleDetail />} />
                                   <Route path="/write" element={<Write />} />
