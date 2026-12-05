@@ -877,6 +877,8 @@ export default function Write() {
               <button type="button" onClick={save}>保存修改</button>
               <button type="button" onClick={() => setEnOpen(true)}>English 译文</button>
               <Link to="/write/translations#tags">翻译进度 / 标签词典</Link>
+              {/* 2026-12-05：访客统计报表入口（同样只有博主能进，藏 URL 里没人找得到） */}
+              <Link to="/stats">统计</Link>
             </div>
 
             <div className="sec-head">
@@ -1001,6 +1003,8 @@ export default function Write() {
               <button type="button" className="on" onClick={() => setComposer('novel')}>小说</button>
             </span>
             <Link to="/write/translations#tags">翻译进度 / 标签词典</Link>
+              {/* 2026-12-05：访客统计报表入口（同样只有博主能进，藏 URL 里没人找得到） */}
+              <Link to="/stats">统计</Link>
           </div>
           <NovelComposer />
         </section>
@@ -1114,6 +1118,8 @@ export default function Write() {
               <button onClick={clearAll}>重置数据</button>
               {/* P5：翻译进度 / 标签词典的入口（这两个页面只有博主能进，藏在 URL 里没人找得到） */}
               <Link to="/write/translations#tags">翻译进度 / 标签词典</Link>
+              {/* 2026-12-05：访客统计报表入口（同样只有博主能进，藏 URL 里没人找得到） */}
+              <Link to="/stats">统计</Link>
               {/* 外链素材：头像原图 / 首页截图，点一下复制链接 */}
               <button onClick={() => setPanel('assets')}>外链素材</button>
               {/* 推给 Bing：新文章不必等它自己排队来抓（IndexNow） */}

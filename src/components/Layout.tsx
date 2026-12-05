@@ -13,6 +13,7 @@ import { useT, useLocale } from '../i18n';
 import { mastheadDate, SITE_DOMAIN, LATIN_NAME, ISSUE_FALLBACK } from '../lib/masthead';
 import { editionOf } from '../lib/navItems';
 import { isN1Route } from '../lib/n1Routes';
+import { usePageView } from '../hooks/usePageView';
 
 interface OutletCtx {
   query: string;
@@ -26,6 +27,12 @@ export default function Layout() {
   const t = useT();
   const { locale } = useLocale();
   const [query, setQuery] = useState('');
+
+  /* ★ 2026-12-05 访客统计（丙案）★
+     埋点挂在这里而不是 N1Shell：Layout 同时罩着 N1 页与旧壳页（404），
+     一个 hook 覆盖全站；排除名单（博主会话／本机／写作登录个人报表／爬虫）在 lib/pv.ts。
+     只写一条 pageview，失败静默——统计坏了不许影响页面。 */
+  usePageView();
 
   /* ===== B2 报头（2026-10-08）=====
      报头只在**首页**长成这样（巨幅刊名＋日期版次＋拉丁刊名＋副题行），其余页的「报头」

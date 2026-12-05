@@ -16,7 +16,8 @@
     { "source": "/about", "destination": "/index.html" },
     { "source": "/profile", "destination": "/index.html" },
     { "source": "/guestbook", "destination": "/index.html" },
-    { "source": "/friends", "destination": "/index.html" }
+    { "source": "/friends", "destination": "/index.html" },
+    { "source": "/stats", "destination": "/index.html" }
   ],
   "headers": [
     {

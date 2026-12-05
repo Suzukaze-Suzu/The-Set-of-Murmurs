@@ -1675,6 +1675,31 @@ html[lang='en'] .n1 .lead h3{line-height:1.42;letter-spacing:.02em}
   .n1 .frow dd{font-size:11px}
 }
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   访客统计（2026-12-05 · 丙案）
+
+   ① 首页版面统计条第五格「N 位访客」：**不加样式**——直接吃样张 `.stats li` 那一族
+      （小字 --fg3、数字 --disp 15px、细线分隔）；只在 390 窄屏可能换行，见下方补丁。
+   ② 报表页 `/stats`：只补 `.stats` 的「不要 byline」覆盖与一条省略规则，
+      其余全部复用 `.pagehead` / `.sec` / `.sec-head` / `.toc` / `.facts` / `.art-note`。
+
+   ⚠️ 报尾那枚「访客 N 人」2026-12-05 已按用户要求撤掉（原来的 `.foot-pv` 规则删了）。
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 窄屏（≤520）版面统计条会折成两行：折行处那根 `li` 的右竖线会挂在行尾，
+   这里只给「统计条里紧跟访客格的那一格」去线——用 :has 精确点名，不动其它格 */
+@media (max-width:520px){
+  .n1 .stats li:has(+ li.pv-cell){border-right:0}
+}
+
+/* 样张里 `.stats::before` 是首页/关于页报眼那行署名（--n1-byline）；报表页不要它 */
+.n1 .pv-stats::before{content:none;margin:0}
+
+/* 报表页的点线索引：左＝日期/页面名，右＝数字；数字等宽、长路径可断 */
+.n1 .pv-daily .go,.n1 .pv-paths .go,.n1 .pv-refs .go{font-variant-numeric:tabular-nums}
+.n1 .pv-paths .no{color:var(--fg3);font-size:12px;width:20px}
+.n1 .pv-paths .tt{overflow-wrap:anywhere}
+
 
 
 

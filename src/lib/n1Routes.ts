@@ -77,7 +77,7 @@ const N1_EXACT_ONLY = [] as const;
      （样张那 7 项里没有友链，真站点从 N1 任何一页都点不进友链页）；
      ③ `pages\Friends.tsx` 页身由旧三层改写成样张零件。
    精确匹配（`/friends` 没有子路由）。回退＝删掉这一项，页面立刻回旧外壳旧样式。 */
-const N1_ROUTES_NAMED = ['/login', '/profile', '/write/translations', '/friends'] as const;
+const N1_ROUTES_NAMED = ['/login', '/profile', '/write/translations', '/friends', '/stats'] as const;
 
 export function isN1Route(pathname: string): boolean {
   if ((N1_ROUTES_NAMED as readonly string[]).includes(pathname)) return true;

@@ -141,6 +141,8 @@ export const dict: Dict = {
   'home.recentSubhead': { zh: '最近更新', en: 'More recent' },
   'home.byline': { zh: '文 / 凉风凉　·　图 / 呓语集', en: 'TEXT / SUZUKAZE　·　IMAGE / MURMURS' },
   'home.statsUnits': { zh: '篇文章|个分类|本书|双站', en: 'posts|categories|books|bilingual' },
+  // 2026-12-05：版面统计条第五格「N 位访客」（用户把报尾那枚数字挪到这里）
+  'home.statsVisitors': { zh: '位访客', en: 'visitors' },
 
   // ---- 搜索与列表（首页与「全部文章」共用，故不放在 home 下） ----
   'search.prefix': { zh: '搜索 “', en: '“' },

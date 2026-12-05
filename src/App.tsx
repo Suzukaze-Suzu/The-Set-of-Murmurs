@@ -36,6 +36,7 @@ const About = lazy(() => import('./pages/About'));
 const Guestbook = lazy(() => import('./pages/Guestbook'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const Friends = lazy(() => import('./pages/Friends'));
+const Stats = lazy(() => import('./pages/Stats'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -111,6 +112,8 @@ export default function App() {
                                   <Route path="/profile" element={<ProfilePage />} />
                                   <Route path="/guestbook" element={<Guestbook />} />
                                   <Route path="/friends" element={<Friends />} />
+                                  {/* 2026-12-05 访客统计报表（只有博主能看，函数里再校验一次） */}
+                                  <Route path="/stats" element={<Stats />} />
                                   <Route path="*" element={<NotFound />} />
                                 </Route>
                               </Routes>

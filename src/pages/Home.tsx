@@ -8,6 +8,7 @@ import { useTranslations } from '../context/TranslationContext';
 import { CATEGORIES, CATEGORY_META, NOVEL_STATUS_META } from '../types';
 import type { Article } from '../types';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { usePvTotals } from '../hooks/usePvTotals';
 import { useT, useLocale, formatDate } from '../i18n';
 import { catKey } from '../i18n/dict';
 import { formatCountLabel, sumChapterCounts, formatCount, stripForWordCount } from '../lib/wordCount';
@@ -108,7 +109,11 @@ export default function Home({ query }: Props) {
     return () => ro?.disconnect();
   }, [leadBody, locale]);
 
-  /* 版面统计条（样张的 .stats）：篇文章 / 个分类 / 本书 / 双站——全部由真实数据现算 */
+  /* 版面统计条（样张的 .stats）：篇文章 / 个分类 / 本书 / 双站——全部由真实数据现算。
+     2026-12-05 加第五格「N 位访客」：用户「换个位置摆放可以吗」→ 选这里。
+     口径＝全站总访客（pv_totals.visitors）；取数没回来时不加这一格（不显示 0），
+     回来的是真 0 就照实显示 0——从 0 起算是说好的。 */
+  const pv = usePvTotals();
   const statsUnits = t('home.statsUnits').split('|');
   const stats: { b: string; s: string }[] = [
     { b: formatCount(articles.length), s: statsUnits[0] || '' },
@@ -144,6 +149,16 @@ export default function Home({ query }: Props) {
                 <span>{s.s}</span>
               </li>
             ))}
+            {/* 第五格：全站总访客（2026-12-05 从报尾挪来；取数没回来就不渲染这一格） */}
+            {pv && (
+              <li
+                className="pv-cell"
+                title={locale === 'en' ? 'Total visitors since Dec. 2026' : '全站访客总数（自 2026 年 12 月起）'}
+              >
+                <b>{formatCount(pv.visitors)}</b>
+                <span>{t('home.statsVisitors')}</span>
+              </li>
+            )}
           </ul>
           <div className="cta">
             <a className="btn" href="#latest">{t('home.startReading')}</a>

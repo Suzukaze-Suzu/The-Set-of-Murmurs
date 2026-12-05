@@ -246,6 +246,8 @@ export default function N1Shell({ children }: { children: ReactNode }) {
             · 两枚细线小装饰（`::before/::after`）夹住编号，呼应报头天头那枚鱼尾；
             · 色只用 --fg3、行内细线只用 --hair，**不新增色号**；
             · 外链新开页 ＋ rel=noopener（与站内其它外链同口径）。 */}
+        {/* ★ 2026-12-05 访客计数已挪走（用户「换个位置摆放可以吗」→ 选首页版面统计条）★
+            这里只留备案号，不再并数字：`pages/Home.tsx` 的 `.stats` 末尾多一格「N 位访客」。 */}
         <p className="foot-icp">
           <a href="https://icp.gov.moe/?keyword=20261729" target="_blank" rel="noopener noreferrer">
             萌ICP备20261729号
